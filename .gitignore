@@ -8,6 +8,5 @@ __pycache__/
 *.pyc
 out/*.apk
 
-# 明文页面只留在本地，仓库只放加密副本
+# 明文页面不进 Pages，但母版允许留在仓库作存档
 out/全部游戏-M3.html
-master/母版-*.html
