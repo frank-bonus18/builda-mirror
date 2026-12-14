@@ -1,0 +1,15 @@
+{
+ "time": "2026-12-10 15:03",
+ "games": 4820,
+ "builds": 4787,
+ "zipOk": 4787,
+ "zipFail": 0,
+ "alive": 4820,
+ "dead": 0,
+ "changed": 0,
+ "newBuilds": 0,
+ "zipFailSample": [],
+ "deadSample": [],
+ "changedSample": [],
+ "elapsed": 244.9
+}
