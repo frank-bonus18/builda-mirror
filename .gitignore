@@ -7,3 +7,8 @@ out/创游世界-APP.html
 __pycache__/
 *.pyc
 out/*.apk
+
+# 明文页面只留在本地，仓库只放加密副本
+out/全部游戏-M3.html
+master/母版-*.html
+out/*-加密.html
