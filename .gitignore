@@ -1,0 +1,9 @@
+# 超大中间数据（build_files.json 124 MB，超过 GitHub 单文件上限）
+data/build_files.json
+data/*.broken_*.json
+logs/
+*.log
+out/创游世界-APP.html
+__pycache__/
+*.pyc
+out/*.apk
