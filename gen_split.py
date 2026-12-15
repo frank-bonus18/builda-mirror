@@ -4,7 +4,7 @@
    lib.html (库页, 数据 AES-GCM 加密) →  只能从入口进，直接打开一律拒绝
 用法：python3 gen_split.py [口令]
 """
-import os, sys, json, base64, hashlib
+import os, sys, json, base64, hashlib, zlib
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
 from cryptography.hazmat.primitives import hashes
@@ -27,8 +27,10 @@ n = len(json.loads(arr_txt))
 salt, iv = os.urandom(16), os.urandom(12)
 kdf = PBKDF2HMAC(algorithm=hashes.SHA256(), length=32, salt=salt, iterations=150000)
 key = kdf.derive(PASS.encode())
-ct = AESGCM(key).encrypt(iv, arr_txt.encode(), None)
-blob = json.dumps({'v': 1, 'n': n, 'salt': b64(salt), 'iv': b64(iv), 'ct': b64(ct)}, separators=(',', ':'))
+co = zlib.compressobj(9, zlib.DEFLATED, 31)   # 31 = gzip 容器，跟前端 DecompressionStream('gzip') 对齐
+raw = co.compress(arr_txt.encode()) + co.flush()          # 先 gzip 再加密，体积从 6.3MB 降到 ~1.6MB
+ct = AESGCM(key).encrypt(iv, raw, None)
+blob = json.dumps({'v': 1, 'n': n, 'z': 1, 'salt': b64(salt), 'iv': b64(iv), 'ct': b64(ct)}, separators=(',', ':'))
 
 lib = src[:i] + blob + src[j:]
 
@@ -59,7 +61,11 @@ function passOK(){
   try{
     const m=window.__D;
     const k=await deriveKey(TK,b64d(m.salt));
-    const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64d(m.iv)},k,b64d(m.ct));
+    let pt=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64d(m.iv)},k,b64d(m.ct)));
+    if(m.z){
+      if(!('DecompressionStream' in window)){ gate('浏览器版本过低','当前浏览器不支持解压，请用最新版 Chrome / Edge / Safari 打开。'); return; }
+      pt=new Uint8Array(await new Response(new Blob([pt]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+    }
     D=JSON.parse(new TextDecoder().decode(pt)); window.__D=null;
     const u=$('unlock'); u.classList.remove('on'); u.style.display='none'; document.body.style.overflow='';
     boot();
