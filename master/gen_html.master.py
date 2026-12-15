@@ -354,6 +354,12 @@ footer code{font-family:'Roboto Mono',ui-monospace,monospace;font-size:11.5px;
 .lock{position:fixed;inset:0;z-index:120;display:none;flex-direction:column;align-items:center;
   justify-content:center;text-align:center;padding:30px 22px;background:var(--surface);color:var(--on-surface)}
 .lock.on{display:flex}
+html.plain #unlock{display:none!important}
+html.plain #boot-tip{display:none!important}
+#boot-tip{position:fixed;left:0;right:0;bottom:0;z-index:99;padding:10px 14px;font:13px/1.6 var(--sans);
+  text-align:center;color:#c8ccd6;background:#0f1115;border-top:1px solid #262a33;
+  animation:tipOut .8s ease 9s forwards}
+@keyframes tipOut{to{opacity:0;visibility:hidden}}
 .lock .ic{width:64px;height:64px;border-radius:20px;display:grid;place-items:center;margin-bottom:18px;
   background:color-mix(in srgb,var(--e) 16%,transparent);color:var(--e)}
 .lock h2{margin:0 0 10px;font-size:22px;letter-spacing:.2px}
@@ -380,8 +386,29 @@ footer code{font-family:'Roboto Mono',ui-monospace,monospace;font-size:11.5px;
   grid-template-columns:repeat(4,1fr);gap:110px;transform:rotate(-18deg);opacity:.07;
   font-size:13px;color:var(--on-surface);overflow:hidden;user-select:none}
 .wm i{white-space:nowrap;font-style:normal;letter-spacing:2px}
-</style></head>
+</style>
+<script id="libdata">window.__D=__DATA__;</script>
+<script>
+/* 尽早判定：先于 body 渲染就打上 plain 标记，避免母版闪一下锁屏 */
+(function(){
+  if(Array.isArray(window.__D)) document.documentElement.classList.add('plain');
+})();
+</script>
+</head>
 <body>
+<div id="boot-tip">正在解密加载…若长时间空白，说明文件下载不完整，请联系管理者 729594565@qq.com</div>
+<div class="lock on" id="unlock" aria-live="polite" style="display:flex">
+<!--fail-closed：默认锁上，只有确认数据已在内存时才撤销-->
+  <div class="ic"><svg width="30" height="30" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5Zm-3 8V7a3 3 0 0 1 6 0v3H9Zm9 10H6v-6h12v6Z"/></svg></div>
+  <h2>这个文件已加密</h2>
+  <p>请输入分享者告诉你的口令，才能查看游戏库内容。</p>
+  <div class="unlock-pass">
+    <input id="passIn" type="password" placeholder="输入口令" autocomplete="off">
+    <button id="unlockGo" type="button">解锁</button>
+  </div>
+  <p class="unlock-err" id="unlockErr"></p>
+  <p class="sub">忘记口令请联系管理者 729594565@qq.com 索取</p>
+</div>
 
 <div class="hero">
   <h1>创游世界 <em>游戏库</em></h1>
@@ -491,19 +518,9 @@ footer code{font-family:'Roboto Mono',ui-monospace,monospace;font-size:11.5px;
   <p class="sub" id="lockSub"></p>
 </div>
 
-<div class="lock" id="unlock" aria-live="polite">
-  <div class="ic"><svg width="30" height="30" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5Zm-3 8V7a3 3 0 0 1 6 0v3H9Zm9 10H6v-6h12v6Z"/></svg></div>
-  <h2>这个文件已加密</h2>
-  <p>请输入分享者告诉你的口令，才能查看游戏库内容。</p>
-  <div class="unlock-pass">
-    <input id="passIn" type="password" placeholder="输入口令" autocomplete="off">
-    <button id="unlockGo" type="button">解锁</button>
-  </div>
-  <p class="unlock-err" id="unlockErr"></p>
-  <p class="sub">忘记口令请联系管理者 729594565@qq.com 索取</p>
-</div>
+<
 
-<script id="libdata">window.__D=__DATA__;</script>
+
 <script>
 (function(){
 let D=Array.isArray(window.__D)?window.__D:null;
@@ -581,7 +598,7 @@ function showUnlock(){
       const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64d(m.iv)},key,b64d(m.ct));
       const arr=JSON.parse(new TextDecoder().decode(pt));
       D=arr; window.__D=null;
-      u.classList.remove('on'); document.body.style.overflow='';
+      u.classList.remove('on'); u.style.display='none'; document.body.style.overflow='';
       boot();
     }catch(e){ err.textContent='口令不正确，或文件已损坏'; btn.disabled=false; btn.textContent='解锁'; inp.select(); }
   }
@@ -624,6 +641,12 @@ async function buildShare(ms,pass){
   q('#lock').classList.remove('on');
   q('#unlock').classList.remove('on');
   const W=q('.wm'); if(W)W.remove();
+  c.classList.remove('plain');   /* 加密副本一律不允许继承明文标记 */
+  const U=q('#unlock');   /* 克隆自运行态，需按副本类型重设 */
+  if(U){
+    if(pass){ U.classList.add('on'); U.style.display='flex'; }
+    else { U.classList.remove('on'); U.style.display='none'; }
+  }
   c.querySelector('meta[name="lib-exp"]').setAttribute('content',exp);
   const markEl=c.querySelector('meta[name="lib-mark"]');
   if(markEl) markEl.setAttribute('content',($('shareMark')&&$('shareMark').value||'').trim());
@@ -799,7 +822,7 @@ MUST = ['id="shareBtn"', 'name="lib-exp"', 'name="lib-sig"', 'id="lock"',
         '729594565@qq.com', 'function buildShare', 'function SG',
         # 母版必须保持：数据明文数组 + 未加密标记（加密只发生在分享副本里）
         '<script id="libdata">window.__D=[',
-        '<meta name="lib-lock" content="">', 'id="shareMark"']
+        '<meta name="lib-lock" content="">', 'id="shareMark"', 'class="lock on" id="unlock"']
 missing = [m for m in MUST if m not in html]
 if missing:
     raise SystemExit('母版功能缺失，已中止写入：%s' % missing)
