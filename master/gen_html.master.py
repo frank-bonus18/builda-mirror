@@ -465,7 +465,9 @@ html.plain #boot-tip{display:none!important}
   · <b>明文可读</b>：构建目录就是普通网页文件（js / png / mp3 / json），单个文件可直接下载打开，JS 是压缩产物但能格式化回读。<br>
   · <b>打包可解</b>：主逻辑在 Godot 的 <code>.pck</code> 或 Unity 的 <code>.unityweb</code> / <code>.data</code> 里，但目录与数据未加密——pck 可正常解包取 <code>.gdc</code>、<code>.ctex</code>，Unity 包是标准 Gzip / UnityWeb 压缩。<br>
   · <b>加密</b>：全站 3,185 个构建逐个探测 pck 头部与目录、Unity 容器头，<b>没有发现任何加密</b>——397 个 pck 目录全部可读出 <code>.gdc</code> / <code>.tscn</code> 条目，Unity 包全是标准 Gzip / UnityWeb 压缩。仅有 2 个叫 <code>model.pck</code> 的文件其实是 MMD 的 <code>PMX</code> 模型，也不是加密。<br>
-  每行入口：<b>试玩</b> = 带 assetsBaseUrl 的播放地址，<b>构建</b> = builds/&lt;hash&gt;/ 原始目录，<b>复制整包 ZIP</b> = bundles/&lt;hash&gt;.zip。
+  每行入口：<b>试玩</b> = 带 assetsBaseUrl 的播放地址，<b>构建</b> = builds/&lt;hash&gt;/ 原始目录，<b>复制整包 ZIP</b> = bundles/&lt;hash&gt;.zip。<br>
+  <br><span style="opacity:.55;font-size:12px">© 2026 假期未知工作室 · 保留所有权利。仅限授权对象使用，禁止复制、转发、二次分发及去除水印。<br>
+  游戏名称与封面版权归创游世界平台及各原作者所有。</span>
 </footer>
 
 <div class="player" id="player">

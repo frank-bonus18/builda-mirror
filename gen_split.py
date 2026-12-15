@@ -121,7 +121,7 @@ button:disabled{opacity:.62;cursor:default}
   <input id="pw" type="password" inputmode="latin" autocomplete="off" placeholder="输入口令">
   <button id="go" type="submit">进入游戏库</button>
   <p class="err" id="err"></p>
-  <p class="foot">仅限授权对象使用 · 逾期链接自动失效</p>
+  <p class="foot">仅限授权对象使用 · 逾期链接自动失效<br>© 2026 假期未知工作室 · 保留所有权利</p>
 </form>
 <script>
 (function(){
