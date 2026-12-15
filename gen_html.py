@@ -597,7 +597,8 @@ function showUnlock(){
     try{
       const m=window.__D;
       const key=await deriveKey(v,b64d(m.salt));
-      const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64d(m.iv)},key,b64d(m.ct));
+      let pt=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64d(m.iv)},key,b64d(m.ct)));
+      if(m.z){ pt=new Uint8Array(await new Response(new Blob([pt]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()); }
       const arr=JSON.parse(new TextDecoder().decode(pt));
       D=arr; window.__D=null;
       u.classList.remove('on'); u.style.display='none'; document.body.style.overflow='';
