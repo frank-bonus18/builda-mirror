@@ -1,18 +1,22 @@
 {
- "date": "2026-12-17 20:19",
- "total": 6725,
- "added": 2,
- "removed": 0,
+ "date": "2026-12-17 20:29",
+ "total": 6726,
+ "added": 3,
+ "removed": 2,
  "renamed": 0,
  "rebuilt": 0,
  "addedSample": [
   {
-   "id": "GD:50444844:22",
-   "title": "修勾三角洲行动"
+   "id": "GD:49897671:10",
+   "title": "FNF内鬼遗产"
   },
   {
-   "id": "GD:26897471:38",
-   "title": "夢忆"
+   "id": "GD:45023995:2",
+   "title": "诡镜卷宗"
+  },
+  {
+   "id": "GD:31929031:69",
+   "title": "英雄之战"
   }
  ],
  "renamedSample": [],
@@ -22,13 +26,13 @@
   "err": 0
  },
  "probe": {
-  "new": 2,
+  "new": 3,
   "playable": 0,
   "totalPlayable": 6549
  },
- "elapsed": 33.5,
+ "elapsed": 31.4,
  "retired": {
-  "total": 350,
-  "alive": 325
+  "total": 352,
+  "alive": 326
  }
 }
