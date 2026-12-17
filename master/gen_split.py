@@ -4,7 +4,7 @@
    lib.html (库页, 数据 AES-GCM 加密) →  只能从入口进，直接打开一律拒绝
 用法：python3 gen_split.py [口令]
 """
-import os, sys, json, base64, hashlib
+import os, sys, json, base64, hashlib, zlib
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
 from cryptography.hazmat.primitives import hashes
@@ -27,8 +27,10 @@ n = len(json.loads(arr_txt))
 salt, iv = os.urandom(16), os.urandom(12)
 kdf = PBKDF2HMAC(algorithm=hashes.SHA256(), length=32, salt=salt, iterations=150000)
 key = kdf.derive(PASS.encode())
-ct = AESGCM(key).encrypt(iv, arr_txt.encode(), None)
-blob = json.dumps({'v': 1, 'n': n, 'salt': b64(salt), 'iv': b64(iv), 'ct': b64(ct)}, separators=(',', ':'))
+co = zlib.compressobj(9, zlib.DEFLATED, 31)   # 31 = gzip 容器，跟前端 DecompressionStream('gzip') 对齐
+raw = co.compress(arr_txt.encode()) + co.flush()          # 先 gzip 再加密，体积从 6.3MB 降到 ~1.6MB
+ct = AESGCM(key).encrypt(iv, raw, None)
+blob = json.dumps({'v': 1, 'n': n, 'z': 1, 'salt': b64(salt), 'iv': b64(iv), 'ct': b64(ct)}, separators=(',', ':'))
 
 lib = src[:i] + blob + src[j:]
 
@@ -47,7 +49,8 @@ function gate(msg,sub){
    +'<h2>'+msg+'</h2><p>'+sub+'</p>'
    +'<p class="sub">请回到分享入口输入口令进入，或联系管理者 '+OWNER+' 获取最新版本</p>';
 }
-const TK=(function(){try{return sessionStorage.getItem('builda_pk')||''}catch(e){return ''}})();
+let TK=(function(){try{return sessionStorage.getItem('builda_pk')||''}catch(e){return ''}})();
+if(!TK){try{const hm=location.hash.match(/[#&]k=([^&]+)/);if(hm){TK=decodeURIComponent(hm[1]);try{sessionStorage.setItem('builda_pk',TK)}catch(e){}try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}}catch(e){}}
 const RF=(function(){try{return document.referrer||''}catch(e){return ''}})();
 function passOK(){
   /* 有票即视为从入口进来；referrer 若存在则必须同源（防外站直链） */
@@ -59,7 +62,13 @@ function passOK(){
   try{
     const m=window.__D;
     const k=await deriveKey(TK,b64d(m.salt));
-    const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64d(m.iv)},k,b64d(m.ct));
+    let pt=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64d(m.iv)},k,b64d(m.ct)));
+    if(m.z){
+      let unz=null;
+      try{ if(typeof DecompressionStream!=='undefined'){ unz=new Uint8Array(await new Response(new Blob([pt]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()); } }catch(_){}
+      if(!unz){ if(window.fflate&&fflate.gunzipSync){ unz=fflate.gunzipSync(pt); } else { gate('浏览器版本过低','当前浏览器不支持解压，请用最新版 Chrome / Edge / Safari 打开。'); return; } }
+      pt=unz;
+    }
     D=JSON.parse(new TextDecoder().decode(pt)); window.__D=null;
     const u=$('unlock'); u.classList.remove('on'); u.style.display='none'; document.body.style.overflow='';
     boot();
@@ -115,7 +124,7 @@ button:disabled{opacity:.62;cursor:default}
   <input id="pw" type="password" inputmode="latin" autocomplete="off" placeholder="输入口令">
   <button id="go" type="submit">进入游戏库</button>
   <p class="err" id="err"></p>
-  <p class="foot">仅限授权对象使用 · 逾期链接自动失效</p>
+  <p class="foot">仅限授权对象使用 · 逾期链接自动失效<br>© 2026 假期未知工作室 · 保留所有权利</p>
 </form>
 <script>
 (function(){
@@ -144,13 +153,14 @@ async function calc(p){
 if(!crypto||!crypto.subtle){ $('err').textContent='此浏览器不支持，请用 Chrome / Edge / Safari 最新版'; return; }
 $('f').addEventListener('submit',async e=>{
   e.preventDefault();
-  const v=$('pw').value.trim(); if(!v) return;
+  const v=$('pw').value.trim().replace(/：/g,':'); if(!v) return;   /* 全角冒号自动转英文 */
   const b=$('go'); b.disabled=true; b.textContent='校验中…'; $('err').textContent='';
   try{
     if(await calc(v)===VER){
-      try{ sessionStorage.setItem('builda_pk', v); }catch(_){}
+      let okS=false;
+      try{ sessionStorage.setItem('builda_pk', v); okS=(sessionStorage.getItem('builda_pk')===v); }catch(_){}
       b.textContent='正在进入…';
-      location.replace('lib.html'+(exp?'?e='+exp:''));
+      location.replace('lib.html'+(exp?'?e='+exp:'')+(okS?'':'#k='+encodeURIComponent(v)));
     }else{
       $('err').textContent='口令不正确'; b.disabled=false; b.textContent='进入游戏库'; $('pw').select();
     }

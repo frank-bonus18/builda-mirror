@@ -39,7 +39,7 @@ button:disabled{opacity:.62;cursor:default}
 <script>
 (function(){
 const SALT_Uint8=Uint8Array.from(atob('YnVpbGRhLWdhdGUtdjE='),c=>c.charCodeAt(0));
-const VER='1292e0443e9116de0d26a3fe58f46b46df9b2e7e5d58a92c0c8b2617680cbafe', OWNER='729594565@qq.com';
+const VER='eafa20e3eddd1ea7149b7d0a74bfbba7dcf015944b4ef3c7f984664c8636eb57', OWNER='729594565@qq.com';
 const u=new URLSearchParams(location.search);
 const exp=parseInt(u.get('e')||'0',10)||0;
 const $=id=>document.getElementById(id);
@@ -67,9 +67,10 @@ $('f').addEventListener('submit',async e=>{
   const b=$('go'); b.disabled=true; b.textContent='校验中…'; $('err').textContent='';
   try{
     if(await calc(v)===VER){
-      try{ sessionStorage.setItem('builda_pk', v); }catch(_){}
+      let okS=false;
+      try{ sessionStorage.setItem('builda_pk', v); okS=(sessionStorage.getItem('builda_pk')===v); }catch(_){}
       b.textContent='正在进入…';
-      location.replace('lib.html'+(exp?'?e='+exp:''));
+      location.replace('lib.html'+(exp?'?e='+exp:'')+(okS?'':'#k='+encodeURIComponent(v)));
     }else{
       $('err').textContent='口令不正确'; b.disabled=false; b.textContent='进入游戏库'; $('pw').select();
     }

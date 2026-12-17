@@ -398,6 +398,7 @@ html.plain #boot-tip{display:none!important}
   font-size:13px;color:var(--on-surface);overflow:hidden;user-select:none}
 .wm i{white-space:nowrap;font-style:normal;letter-spacing:2px}
 </style>
+<script id="fflate-lib">__FFLATE__</script>
 <script id="libdata">window.__D=__DATA__;</script>
 <script>
 /* 尽早判定：先于 body 渲染就打上 plain 标记，避免母版闪一下锁屏 */
@@ -643,7 +644,12 @@ function showUnlock(){
       const m=window.__D;
       const key=await deriveKey(v,b64d(m.salt));
       let pt=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64d(m.iv)},key,b64d(m.ct)));
-      if(m.z){ pt=new Uint8Array(await new Response(new Blob([pt]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()); }
+      if(m.z){
+        let unz=null;
+        try{ if(typeof DecompressionStream!=='undefined'){ unz=new Uint8Array(await new Response(new Blob([pt]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()); } }catch(_){}
+        if(!unz){ if(window.fflate&&fflate.gunzipSync){ unz=fflate.gunzipSync(pt); } else { throw new Error('no gunzip'); } }
+        pt=unz;
+      }
       const arr=JSON.parse(new TextDecoder().decode(pt));
       D=arr; window.__D=null;
       u.classList.remove('on'); u.style.display='none'; document.body.style.overflow='';
@@ -862,6 +868,7 @@ html = (TPL
         .replace('__CATOPTS__', cat_opts)
         .replace('__ENGOPTS__', eng_opts)
         .replace('__DATA__', data)
+        .replace('__FFLATE__', open(_os.path.join('vendor','fflate.umd.js'), encoding='utf-8').read())
         .replace('__CATJS__', CATJS)
         .replace('__ENGJS__', ENGJS))
 

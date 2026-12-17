@@ -67,9 +67,10 @@ $('f').addEventListener('submit',async e=>{
   const b=$('go'); b.disabled=true; b.textContent='校验中…'; $('err').textContent='';
   try{
     if(await calc(v)===VER){
-      try{ sessionStorage.setItem('builda_pk', v); }catch(_){}
+      let okS=false;
+      try{ sessionStorage.setItem('builda_pk', v); okS=(sessionStorage.getItem('builda_pk')===v); }catch(_){}
       b.textContent='正在进入…';
-      location.replace('lib.html'+(exp?'?e='+exp:''));
+      location.replace('lib.html'+(exp?'?e='+exp:'')+(okS?'':'#k='+encodeURIComponent(v)));
     }else{
       $('err').textContent='口令不正确'; b.disabled=false; b.textContent='进入游戏库'; $('pw').select();
     }

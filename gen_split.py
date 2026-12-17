@@ -49,7 +49,8 @@ function gate(msg,sub){
    +'<h2>'+msg+'</h2><p>'+sub+'</p>'
    +'<p class="sub">请回到分享入口输入口令进入，或联系管理者 '+OWNER+' 获取最新版本</p>';
 }
-const TK=(function(){try{return sessionStorage.getItem('builda_pk')||''}catch(e){return ''}})();
+let TK=(function(){try{return sessionStorage.getItem('builda_pk')||''}catch(e){return ''}})();
+if(!TK){try{const hm=location.hash.match(/[#&]k=([^&]+)/);if(hm){TK=decodeURIComponent(hm[1]);try{sessionStorage.setItem('builda_pk',TK)}catch(e){}try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}}catch(e){}}
 const RF=(function(){try{return document.referrer||''}catch(e){return ''}})();
 function passOK(){
   /* 有票即视为从入口进来；referrer 若存在则必须同源（防外站直链） */
@@ -63,8 +64,10 @@ function passOK(){
     const k=await deriveKey(TK,b64d(m.salt));
     let pt=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64d(m.iv)},k,b64d(m.ct)));
     if(m.z){
-      if(!('DecompressionStream' in window)){ gate('浏览器版本过低','当前浏览器不支持解压，请用最新版 Chrome / Edge / Safari 打开。'); return; }
-      pt=new Uint8Array(await new Response(new Blob([pt]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+      let unz=null;
+      try{ if(typeof DecompressionStream!=='undefined'){ unz=new Uint8Array(await new Response(new Blob([pt]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()); } }catch(_){}
+      if(!unz){ if(window.fflate&&fflate.gunzipSync){ unz=fflate.gunzipSync(pt); } else { gate('浏览器版本过低','当前浏览器不支持解压，请用最新版 Chrome / Edge / Safari 打开。'); return; } }
+      pt=unz;
     }
     D=JSON.parse(new TextDecoder().decode(pt)); window.__D=null;
     const u=$('unlock'); u.classList.remove('on'); u.style.display='none'; document.body.style.overflow='';
@@ -154,9 +157,10 @@ $('f').addEventListener('submit',async e=>{
   const b=$('go'); b.disabled=true; b.textContent='校验中…'; $('err').textContent='';
   try{
     if(await calc(v)===VER){
-      try{ sessionStorage.setItem('builda_pk', v); }catch(_){}
+      let okS=false;
+      try{ sessionStorage.setItem('builda_pk', v); okS=(sessionStorage.getItem('builda_pk')===v); }catch(_){}
       b.textContent='正在进入…';
-      location.replace('lib.html'+(exp?'?e='+exp:''));
+      location.replace('lib.html'+(exp?'?e='+exp:'')+(okS?'':'#k='+encodeURIComponent(v)));
     }else{
       $('err').textContent='口令不正确'; b.disabled=false; b.textContent='进入游戏库'; $('pw').select();
     }
