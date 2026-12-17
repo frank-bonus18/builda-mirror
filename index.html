@@ -5,11 +5,11 @@
 <style>
 :root{--bg:#0b0d12;--card:#151821;--line:#262b36;--on:#e6e9f0;--sub:#8d95a6;--pri:#b6c2ff;--err:#ff8b8b}
 *{box-sizing:border-box}
-html,body{height:100%%;margin:0}
-body{display:grid;place-items:center;padding:24px;background:
-  radial-gradient(1000px 600px at 20%% -10%%,#1b2340 0%%,transparent 60%%),var(--bg);
+html,body{height:100%;margin:0}
+body{display:grid;place-items:center;padding:24px;padding:max(24px,env(safe-area-inset-top)) max(24px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-left));background:
+  radial-gradient(1000px 600px at 20% -10%,#1b2340 0%,transparent 60%),var(--bg);
   color:var(--on);font:15px/1.65 -apple-system,"PingFang SC","Microsoft YaHei",system-ui,sans-serif}
-.box{width:100%%;max-width:400px;background:var(--card);border:1px solid var(--line);
+.box{width:100%;max-width:400px;background:var(--card);border:1px solid var(--line);
   border-radius:24px;padding:28px 24px 22px;box-shadow:0 24px 60px rgba(0,0,0,.55)}
 .ic{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;
   background:#1d2436;color:var(--pri);margin-bottom:16px}
@@ -17,10 +17,10 @@ h1{font-size:20px;margin:0 0 6px;letter-spacing:.3px}
 h1 em{font-style:normal;color:var(--pri)}
 p{margin:0 0 18px;color:var(--sub);font-size:13.5px}
 label{display:block;font-size:12px;color:var(--sub);margin:0 0 8px;letter-spacing:.6px}
-input{width:100%%;padding:14px 16px;border-radius:14px;border:1px solid var(--line);
+input{width:100%;padding:14px 16px;border-radius:14px;border:1px solid var(--line);
   background:#0f1218;color:var(--on);font-size:16px;letter-spacing:1px;outline:none}
 input:focus{border-color:#3b4a72;box-shadow:0 0 0 3px #2a3554}
-button{width:100%%;margin-top:14px;padding:14px;border:0;border-radius:14px;cursor:pointer;
+button{width:100%;margin-top:14px;padding:14px;border:0;border-radius:14px;cursor:pointer;
   background:linear-gradient(180deg,#9fb0ff,#7d90f0);color:#0b0d12;font-size:15px;font-weight:600}
 button:disabled{opacity:.62;cursor:default}
 .err{min-height:20px;margin:12px 0 0;font-size:13px;color:var(--err)}

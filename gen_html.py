@@ -93,7 +93,7 @@ ENGJS = json.dumps(ENG, ensure_ascii=False)
 
 TPL = r"""<!doctype html>
 <html lang="zh-CN" data-theme="dark"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#131218">
 <meta name="lib-exp" content="">
@@ -142,7 +142,7 @@ html[data-theme="dark"]{
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{
-  margin:0;background:var(--surface);color:var(--on-surface);
+  margin:0;padding-top:env(safe-area-inset-top);padding-right:env(safe-area-inset-right);padding-bottom:env(safe-area-inset-bottom);padding-left:env(safe-area-inset-left);background:var(--surface);color:var(--on-surface);
   font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans SC','Microsoft YaHei','PingFang SC',sans-serif;
   font-size:14.5px;line-height:21px;letter-spacing:.1px;
   -webkit-font-smoothing:antialiased;
@@ -183,7 +183,7 @@ body{
 .stat:nth-child(3) b{color:var(--on-surface)} .stat:nth-child(4) b{color:var(--on-t-c)}
 .stat span{display:block;margin-top:4px;font-size:12px;font-weight:550;opacity:.78}
 
-.toolbar{position:sticky;top:12px;z-index:40;margin:0 20px 10px;
+.toolbar{position:sticky;top:12px;top:calc(12px + env(safe-area-inset-top));z-index:40;margin:0 20px 10px;
   display:flex;gap:10px;align-items:center;flex-wrap:wrap;
   padding:10px 12px;border-radius:var(--r-xl);
   background:var(--glass);backdrop-filter:blur(18px) saturate(1.3);
@@ -317,7 +317,7 @@ footer code{font-family:'Roboto Mono',ui-monospace,monospace;font-size:11.5px;
 @media (max-width:900px){
   .hero{padding:28px 18px 18px}
   .stats{grid-template-columns:repeat(2,1fr);padding:0 18px 14px}
-  .toolbar{margin:0 12px 8px;top:8px}
+  .toolbar{margin:0 12px 8px;top:8px;top:calc(8px + env(safe-area-inset-top))}
   .field{flex:1 1 100%}
   .chips{padding:2px 14px 8px}
   .chips .hint{display:none}
