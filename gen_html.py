@@ -43,7 +43,7 @@ for g in games:
         g.get('coverUrl') or '', g.get('coverPalette') or '',
         g.get('playUrl') or '',
         (f"https://builda-godot-play.poni.fun/cysj2/release/builds/{h}/" if h else ''),
-        (g.get('bundleUrl') or ''),
+        (g.get('bundleUrl') or (f"https://builda-godot-play.poni.fun/cysj2/release/bundles/{h}.zip" if h else '')),
         len(files), sum(f['bytes'] for f in files),
         1 if g.get('featured') else 0, g.get('versionNo') or 0,
         stat.get(g['id'], 'plain'), 0,
@@ -66,7 +66,7 @@ if _os.path.exists(_ret_path):
             _g.get('coverUrl') or '', _g.get('coverPalette') or '',
             _g.get('playUrl') or '',
             (f"https://builda-godot-play.poni.fun/cysj2/release/builds/{_h}/" if _h else ''),
-            (_g.get('bundleUrl') or ''),
+            (_g.get('bundleUrl') or (f"https://builda-godot-play.poni.fun/cysj2/release/bundles/{_h}.zip" if _h else '')),
             len(_files), sum(f['bytes'] for f in _files),
             0, _g.get('versionNo') or 0,
             'packed' if _h in _pk else 'plain', 1,
@@ -299,6 +299,17 @@ footer code{font-family:'Roboto Mono',ui-monospace,monospace;font-size:11.5px;
   font-size:13.5px;font-weight:500;box-shadow:var(--elev-3);
   opacity:0;pointer-events:none;transition:.28s var(--ease-spring);z-index:99}
 .snackbar.show{opacity:1;transform:translate(-50%,0) scale(1)}
+.copybox{position:fixed;inset:0;z-index:120;display:none;place-items:center;background:rgba(8,9,14,.62);padding:20px}
+.copybox.on{display:grid}
+.copybox .card{width:100%;max-width:520px;background:var(--surface);border-radius:var(--r-l,22px);padding:20px;box-shadow:var(--elev-3)}
+.copybox h4{margin:0 0 6px;font-size:15px}
+.copybox p{margin:0 0 12px;font-size:12.5px;color:var(--on-surface-var)}
+.copybox textarea{width:100%;height:74px;resize:none;border-radius:12px;border:1px solid var(--outline);
+  background:var(--surface-low);color:var(--on-surface);font:12px/1.5 ui-monospace,monospace;padding:10px}
+.copybox .row{display:flex;gap:10px;margin-top:12px;justify-content:flex-end}
+.copybox button{padding:10px 16px;border-radius:999px;border:0;font-size:13px;cursor:pointer}
+.copybox .ok{background:var(--primary);color:var(--on-primary)}
+.copybox .no{background:var(--surface-high);color:var(--on-surface)}
 
 @media (max-width:900px){
   .hero{padding:28px 18px 18px}
@@ -479,6 +490,17 @@ html.plain #boot-tip{display:none!important}
   <iframe id="pFrame" allow="autoplay; fullscreen; gamepad; microphone; clipboard-write" allowfullscreen></iframe>
 </div>
 <div class="snackbar" id="snack"></div>
+<div class="copybox" id="copyBox" role="dialog" aria-modal="true">
+  <div class="card">
+    <h4>复制整包 ZIP 地址</h4>
+    <p>当前环境不允许自动写入剪贴板，请长按下面的地址全选复制：</p>
+    <textarea id="copyUrl" readonly></textarea>
+    <div class="row">
+      <button class="no" type="button" id="copyClose">关闭</button>
+      <button class="ok" type="button" id="copySel">全选</button>
+    </div>
+  </div>
+</div>
 
 <div class="share-veil" id="shareVeil" role="dialog" aria-modal="true" aria-labelledby="shareTitle">
   <div class="share-card">
@@ -534,7 +556,30 @@ const $=id=>document.getElementById(id);
 const fmtB=b=>b>=1e9?(b/1e9).toFixed(2)+' GB':b>=1e6?(b/1e6).toFixed(1)+' MB':(b/1e3).toFixed(0)+' KB';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function snack(m){const t=$('snack');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),1700);}
-function copy(txt){if(navigator.clipboard){navigator.clipboard.writeText(txt).then(()=>snack('已复制 ZIP 地址'));}else{snack('当前环境不支持剪贴板');}}
+function copy(txt){
+  if(!txt){ snack('该局没有整包 ZIP 地址'); return; }
+  const done=()=>snack('已复制 ZIP 地址');
+  function manual(){
+    const b=$('copyBox'), u=$('copyUrl'); if(!b){ snack('当前环境不支持剪贴板，请长按按钮或手动复制'); return; }
+    u.value=txt; b.classList.add('on'); setTimeout(()=>{ try{u.focus();u.select();u.setSelectionRange(0,txt.length);}catch(e){} },60);
+  }
+  function legacy(){
+    try{
+      const ta=document.createElement('textarea'); ta.value=txt; ta.setAttribute('readonly','');
+      ta.style.cssText='position:fixed;left:-9999px;top:0;opacity:0';
+      document.body.appendChild(ta); ta.focus(); ta.select(); ta.setSelectionRange(0,txt.length);
+      const ok=document.execCommand('copy'); document.body.removeChild(ta); return ok;
+    }catch(e){ return false; }
+  }
+  if(navigator.clipboard && window.isSecureContext && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(done).catch(()=>{ if(legacy()) done(); else manual(); });
+  }else if(legacy()){ done(); }
+  else{ manual(); }
+}
+$('copyClose').addEventListener('click',()=>$('copyBox').classList.remove('on'));
+$('copyBox').addEventListener('click',e=>{ if(e.target.id==='copyBox') $('copyBox').classList.remove('on'); });
+$('copySel').addEventListener('click',()=>{ const u=$('copyUrl'); u.focus(); u.select(); u.setSelectionRange(0,u.value.length);
+  try{ if(navigator.clipboard&&window.isSecureContext) navigator.clipboard.writeText(u.value).then(()=>snack('已复制 ZIP 地址')); else { document.execCommand('copy'); snack('已复制 ZIP 地址'); } }catch(e){} });
 
 /* 主题 */
 const root=document.documentElement;
@@ -825,7 +870,7 @@ MUST = ['id="shareBtn"', 'name="lib-exp"', 'name="lib-sig"', 'id="lock"',
         '729594565@qq.com', 'function buildShare', 'function SG',
         # 母版必须保持：数据明文数组 + 未加密标记（加密只发生在分享副本里）
         '<script id="libdata">window.__D=[',
-        '<meta name="lib-lock" content="">', 'id="shareMark"', 'class="lock on" id="unlock"']
+        '<meta name="lib-lock" content="">', 'id="shareMark"', 'class="lock on" id="unlock"', 'id="copyBox"', 'function legacy()']
 missing = [m for m in MUST if m not in html]
 if missing:
     raise SystemExit('母版功能缺失，已中止写入：%s' % missing)

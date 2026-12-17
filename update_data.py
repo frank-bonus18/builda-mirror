@@ -176,7 +176,22 @@ def main():
         print(f'ABORT 目录抓取失败：{e}，已保留旧数据', flush=True)
         return
     live = {g['id']: g for g in items}
-    print(f'catalog {len(live)} (was {len(old)})', flush=True)
+    # 目录接口自 12-16 起不再返回构建字段（buildPrefix/playUrl/bundleUrl…），
+    # 用本地旧快照把同一 id 的构建字段补回去，避免每次更新把链接洗空。
+    BUILD_KEYS = ('buildPrefix', 'buildEntry', 'playUrl', 'bundleUrl', 'bundleMd5',
+                  'bundleVersion', 'bundleEntry', 'bundleSize', 'assetsVersion',
+                  'assetsBaseUrl', 'assetsManifestUrl', 'releaseManifestUrl', 'sdkVersion')
+    filled = 0
+    for gid, g in live.items():
+        o = old.get(gid)
+        if not o or (g.get('buildPrefix') or '').strip():
+            continue
+        for k in BUILD_KEYS:
+            if not g.get(k) and o.get(k):
+                g[k] = o[k]
+        if (g.get('buildPrefix') or '').strip():
+            filled += 1
+    print(f'catalog {len(live)} (was {len(old)}) 构建字段回填 {filled}', flush=True)
     # 安全阀：目录被接口异常截断（例如重复分页）时，绝不覆盖已有数据
     if len(old) > 100 and len(live) < len(old) * 0.9:
         json.dump(items, open(DATA / f'all_games.rejected_{time.strftime("%m%d_%H%M")}.json', 'w'),
