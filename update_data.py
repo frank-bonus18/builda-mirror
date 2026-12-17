@@ -165,6 +165,43 @@ def update_retired(old, live):
     return len(items), sum(1 for x in items.values() if x.get('_alive'))
 
 
+DETAIL_API = 'https://builda-godot-api.poni.fun/game/detail'
+
+
+def enrich_from_detail(games):
+    """目录接口自 12-16 起不再返回 buildPrefix/playUrl/bundleUrl。
+    这里每天抽 2 条探测 /game/detail 是否恢复返回；若恢复，批量补全缺字段的条目。"""
+    import json as _json
+    miss = [g for g in games if not (g.get('buildPrefix') or '').strip()]
+    if not miss:
+        return 0
+    def detail(gid):
+        try:
+            st, _, b = http(DETAIL_API, data=_json.dumps({'id': gid}).encode(),
+                            timeout=20)
+            return _json.loads(b).get('body', {}).get('game', {})
+        except Exception:
+            return {}
+    probe = [detail(g['id']) for g in miss[:2]]
+    if not any((p.get('buildPrefix') or '').strip() for p in probe):
+        print('detail 接口仍不返回构建字段（缺 %d 条）' % len(miss), flush=True)
+        return 0
+    def one(g):
+        d = detail(g['id'])
+        if (d.get('buildPrefix') or '').strip():
+            for k in BUILD_KEYS:
+                if not g.get(k) and d.get(k):
+                    g[k] = d[k]
+            return 1
+        return 0
+    fixed = 0
+    with ThreadPoolExecutor(max_workers=16) as ex:
+        for n in ex.map(one, miss):
+            fixed += n
+    print('detail 已恢复返回构建字段，补全 %d / %d' % (fixed, len(miss)), flush=True)
+    return fixed
+
+
 def main():
     t0 = time.time()
     old_path = DATA / 'all_games.json'
@@ -192,6 +229,10 @@ def main():
         if (g.get('buildPrefix') or '').strip():
             filled += 1
     print(f'catalog {len(live)} (was {len(old)}) 构建字段回填 {filled}', flush=True)
+    try:
+        enrich_from_detail(list(live.values()))
+    except Exception as e:
+        print('detail 补全失败（忽略）：', e, flush=True)
     # 安全阀：目录被接口异常截断（例如重复分页）时，绝不覆盖已有数据
     if len(old) > 100 and len(live) < len(old) * 0.9:
         json.dump(items, open(DATA / f'all_games.rejected_{time.strftime("%m%d_%H%M")}.json', 'w'),
