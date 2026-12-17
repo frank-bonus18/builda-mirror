@@ -1,47 +1,32 @@
 {
- "date": "2026-12-17 20:14",
- "total": 6723,
- "added": 3,
+ "date": "2026-12-17 20:19",
+ "total": 6725,
+ "added": 2,
  "removed": 0,
- "renamed": 2,
+ "renamed": 0,
  "rebuilt": 0,
  "addedSample": [
   {
-   "id": "GD:38778233:90",
-   "title": "灾难模拟器3D"
+   "id": "GD:50444844:22",
+   "title": "修勾三角洲行动"
   },
   {
-   "id": "GD:31776011:26",
-   "title": "方块世界 沙盒"
-  },
-  {
-   "id": "GD:31776011:25",
-   "title": "地铁疾跑"
+   "id": "GD:26897471:38",
+   "title": "夢忆"
   }
  ],
- "renamedSample": [
-  {
-   "id": "GD:47621521:9",
-   "from": "Blast Buddies 移植版",
-   "to": "Blast Buddies"
-  },
-  {
-   "id": "GD:50495103:24",
-   "from": "万物异变·泰坦军团",
-   "to": "万物变泰坦优化版"
-  }
- ],
+ "renamedSample": [],
  "crawl": {
   "new": 0,
   "ok": 0,
   "err": 0
  },
  "probe": {
-  "new": 3,
+  "new": 2,
   "playable": 0,
   "totalPlayable": 6549
  },
- "elapsed": 36.3,
+ "elapsed": 33.5,
  "retired": {
   "total": 350,
   "alive": 325
