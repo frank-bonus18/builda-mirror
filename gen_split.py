@@ -150,7 +150,7 @@ async function calc(p){
 if(!crypto||!crypto.subtle){ $('err').textContent='此浏览器不支持，请用 Chrome / Edge / Safari 最新版'; return; }
 $('f').addEventListener('submit',async e=>{
   e.preventDefault();
-  const v=$('pw').value.trim(); if(!v) return;
+  const v=$('pw').value.trim().replace(/：/g,':'); if(!v) return;   /* 全角冒号自动转英文 */
   const b=$('go'); b.disabled=true; b.textContent='校验中…'; $('err').textContent='';
   try{
     if(await calc(v)===VER){

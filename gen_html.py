@@ -592,7 +592,7 @@ function showUnlock(){
   const inp=$('passIn'), btn=$('unlockGo'), err=$('unlockErr');
   if(!crypto.subtle){ err.textContent='当前浏览器不支持解密，请用 Chrome / Edge 打开'; return; }
   async function go(){
-    const v=inp.value; if(!v)return;
+    const v=inp.value.trim().replace(/：/g,':'); if(!v)return;   /* 全角冒号自动转英文 */
     btn.disabled=true; btn.textContent='解锁中…'; err.textContent='';
     try{
       const m=window.__D;
