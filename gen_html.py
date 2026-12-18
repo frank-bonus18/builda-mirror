@@ -140,7 +140,7 @@ html[data-theme="dark"]{
   --thumb:#2A2735;
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{
   margin:0;padding-top:env(safe-area-inset-top);padding-right:env(safe-area-inset-right);padding-bottom:env(safe-area-inset-bottom);padding-left:env(safe-area-inset-left);background:var(--surface);color:var(--on-surface);
   font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans SC','Microsoft YaHei','PingFang SC',sans-serif;
@@ -186,7 +186,7 @@ body{
 .toolbar{position:sticky;top:12px;top:calc(12px + env(safe-area-inset-top));z-index:40;margin:0 20px 10px;
   display:flex;gap:10px;align-items:center;flex-wrap:wrap;
   padding:10px 12px;border-radius:var(--r-xl);
-  background:var(--glass);backdrop-filter:blur(18px) saturate(1.3);
+  background:var(--glass);-webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3);
   box-shadow:var(--elev-1);transition:box-shadow .3s var(--ease-emph)}
 .toolbar.stuck{box-shadow:var(--elev-2)}
 .field{display:flex;align-items:center;gap:10px;flex:1 1 240px;min-width:0;
@@ -198,7 +198,7 @@ body{
 .field input::placeholder{color:var(--on-var);opacity:.75}
 
 .select{position:relative;display:inline-flex;flex:none}
-.select select{appearance:none;border:0;height:44px;padding:0 40px 0 16px;
+.select select{-webkit-appearance:none;appearance:none;border:0;height:44px;padding:0 40px 0 16px;
   border-radius:14px;background:var(--surf-high);color:var(--on-surface);
   font:inherit;font-size:13px;font-weight:600;cursor:pointer;
   transition:background .2s,transform .25s var(--ease-spring)}
@@ -331,7 +331,7 @@ footer code{font-family:'Roboto Mono',ui-monospace,monospace;font-size:11.5px;
 
 /* 分享与期限 */
 .share-veil{position:fixed;top:0;right:0;bottom:0;left:0;z-index:80;display:none;align-items:center;justify-content:center;
-  padding:18px;background:rgba(0,0,0,.52);backdrop-filter:blur(6px)}
+  padding:18px;background:rgba(0,0,0,.52);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .share-veil.on{display:flex}
 .share-card{width:min(430px,100%);background:var(--surface);color:var(--on-surface);
   border-radius:var(--r-xl);padding:22px 22px 18px;box-shadow:var(--elev-3);
@@ -400,8 +400,13 @@ html.plain #boot-tip{display:none!important}
 /* 接收者水印：只出现在分享出去的副本里 */
 .wm{position:fixed;inset:-25%;z-index:60;pointer-events:none;display:grid;
   grid-template-columns:repeat(4,1fr);gap:110px;transform:rotate(-18deg);opacity:.07;
-  font-size:13px;color:var(--on-surface);overflow:hidden;user-select:none}
+  font-size:13px;color:var(--on-surface);overflow:hidden;-webkit-user-select:none;user-select:none}
 .wm i{white-space:nowrap;font-style:normal;letter-spacing:2px}
+
+/* iOS Safari：输入控件字号 <16px 聚焦会自动放大页面，仅 iOS 强制 16px */
+@supports (-webkit-touch-callout:none){
+  .field input,.select select,.unlock-pass input,.share-pass,.share-cust input{font-size:16px !important}
+}
 </style>
 <script id="fflate-lib">__FFLATE__</script>
 <script id="libdata">window.__D=__DATA__;</script>
