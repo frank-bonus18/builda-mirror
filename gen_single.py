@@ -31,6 +31,17 @@ blob = json.dumps({'v': 1, 'n': n, 'z': 1, 'salt': b64(salt), 'iv': b64(iv), 'ct
 out = src[:i] + blob + src[j:]
 out = out.replace('<meta name="lib-lock" content="">', '<meta name="lib-lock" content="1">', 1)
 out = out.replace('<meta name="lib-mark" content="">', '<meta name="lib-mark" content="%s">' % MARK, 1)
+
+def _collect_url():
+    import json as _j, os as _o
+    try:
+        u = (_j.load(open('data/collect.json', encoding='utf-8')).get('url') or '').strip()
+    except Exception:
+        u = ''
+    return u or _o.environ.get('COLLECT_URL', '').strip()
+_CU = _collect_url()
+if _CU:
+    out = out.replace('<meta name="lib-collect" content="">', '<meta name="lib-collect" content="%s">' % _CU, 1)
 assert 'name="lib-lock" content="1"' in out and '"ct":"' in out
 assert '<script id="libdata">window.__D=[["GD:' not in out      # 确认无明文
 assert 'showUnlock' in out and 'if(D) boot(); else showUnlock();' in out

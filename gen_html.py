@@ -124,6 +124,7 @@ TPL = r"""<!doctype html>
 <meta name="lib-sig" content="">
 <meta name="lib-lock" content="">
 <meta name="lib-mark" content="">
+<meta name="lib-collect" content="">
 <meta name="lib-owner" content="729594565@qq.com">
 <title>创游世界游戏库 · __TOTAL__ 局 · 可读性盘点</title>
 <style>
@@ -917,6 +918,34 @@ if(D) boot(); else showUnlock();
   }
   window.addEventListener('beforeinstallprompt',function(e){ e.preventDefault(); dp=e; mk(); });
   window.addEventListener('appinstalled',function(){ if(btn){ btn.remove(); btn=null; } });
+})();
+</script>
+<script>
+/* 访问记录上报：仅加密副本启用，URL 由生成脚本注入 meta[name="lib-collect"] */
+(function(){
+  var u=(document.querySelector('meta[name="lib-collect"]')||{}).content||'';
+  if(!u) return;
+  function devId(){
+    try{ var k='bg-did', v=localStorage.getItem(k); if(!v){ v=Math.random().toString(36).slice(2,10)+Date.now().toString(36); localStorage.setItem(k,v);} return v; }catch(e){ return ''; }
+  }
+  function send(){
+    var m=(document.querySelector('meta[name="lib-mark"]')||{}).content||'';
+    var payload={
+      mark:m, url:location.href.split('#')[0], ref:document.referrer||'',
+      ua:navigator.userAgent||'', platform:navigator.platform||'',
+      lang:navigator.language||'', langs:(navigator.languages||[]).join(','),
+      tz:(window.Intl&&Intl.DateTimeFormat)?Intl.DateTimeFormat().resolvedOptions().timeZone:'',
+      sw:screen.width, sh:screen.height, dpr:window.devicePixelRatio||1,
+      touch:('ontouchstart' in window)?1:0, cores:navigator.hardwareConcurrency||0,
+      mem:navigator.deviceMemory||0, did:devId(), ts:new Date().toISOString()
+    };
+    var body=JSON.stringify(payload);
+    try{
+      if(navigator.sendBeacon && navigator.sendBeacon(u, new Blob([body],{type:'text/plain'}))) return;
+    }catch(e){}
+    try{ fetch(u,{method:'POST',mode:'cors',keepalive:true,headers:{'Content-Type':'text/plain'},body:body}).catch(function(){}); }catch(e){}
+  }
+  try{ send(); }catch(e){}
 })();
 </script>
 </body></html>"""

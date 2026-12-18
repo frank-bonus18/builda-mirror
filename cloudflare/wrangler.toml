@@ -1,0 +1,13 @@
+name = "builda-collect"
+main = "collect-worker.js"
+compatibility_date = "2025-01-01"
+
+# 1) 先执行：npx wrangler kv namespace create LOGS
+#    把返回的 id 填到下面，并把注释去掉
+# [[kv_namespaces]]
+# binding = "LOGS"
+# id = "在这里填 KV 命名空间 id"
+
+[vars]
+ADMIN_KEY = "改成一串只有你知道的随机密码"
+# FORWARD_URL = "https://可选webhook地址"

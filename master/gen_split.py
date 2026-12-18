@@ -39,6 +39,17 @@ lib = src[:i] + blob + src[j:]
 # ── 2. 打加密标记 / 清期限签名 / 水印 ──
 lib = lib.replace('<meta name="lib-lock" content="">', '<meta name="lib-lock" content="1">', 1)
 lib = lib.replace('<meta name="lib-mark" content="">', '<meta name="lib-mark" content="%s">' % MARK, 1)
+
+def _collect_url():
+    import json as _j, os as _o
+    try:
+        u = (_j.load(open('data/collect.json', encoding='utf-8')).get('url') or '').strip()
+    except Exception:
+        u = ''
+    return u or _o.environ.get('COLLECT_URL', '').strip()
+_CU = _collect_url()
+if _CU:
+    lib = lib.replace('<meta name="lib-collect" content="">', '<meta name="lib-collect" content="%s">' % _CU, 1)
 assert 'name="lib-lock" content="1"' in lib
 
 # ── 3. 门禁：无票 / 票错 → 拒绝页 ──
