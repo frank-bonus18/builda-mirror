@@ -423,17 +423,17 @@ html.plain #boot-tip{display:none!important}
 .icon-btn[hidden]{display:none!important}
 /* 接收者水印：只出现在分享出去的副本里 */
 .wm{position:fixed;top:-30%;right:-30%;bottom:-30%;left:-30%;z-index:60;pointer-events:none;display:grid;
-  grid-template-columns:repeat(4,1fr);gap:96px 84px;transform:rotate(-18deg);opacity:.20;
-  font-size:15px;font-weight:700;color:var(--on-surface);overflow:hidden;-webkit-user-select:none;user-select:none;
+  grid-template-columns:repeat(4,1fr);gap:104px 72px;transform:rotate(-18deg);opacity:.30;
+  font-size:16px;font-weight:800;color:var(--on-surface);overflow:hidden;-webkit-user-select:none;user-select:none;
   mix-blend-mode:multiply}
-html[data-theme="dark"] .wm{opacity:.16;mix-blend-mode:screen}
-.wm i{white-space:nowrap;font-style:normal;letter-spacing:2.5px;text-shadow:0 0 2px rgba(0,0,0,.28)}
+html[data-theme="dark"] .wm{opacity:.26;mix-blend-mode:screen}
+.wm i{white-space:nowrap;font-style:normal;letter-spacing:2px;text-shadow:0 0 2px rgba(0,0,0,.35)}
 html[data-theme="dark"] .wm i{text-shadow:0 0 3px rgba(255,255,255,.16)}
 /* 常驻角标：始终显示，截图也带得走 */
 .wmb{position:fixed;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:61;pointer-events:none;
-  font-size:11.5px;line-height:1.5;letter-spacing:.4px;color:var(--on-surface);opacity:.62;
-  background:rgba(127,127,140,.16);border:1px solid rgba(127,127,140,.28);border-radius:10px;
-  padding:5px 9px;max-width:64vw;text-align:right;-webkit-user-select:none;user-select:none;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+  font-size:12px;line-height:1.55;letter-spacing:.3px;color:var(--on-surface);opacity:.85;font-weight:600;
+  background:rgba(127,127,140,.26);border:1px solid rgba(127,127,140,.45);border-radius:10px;
+  padding:6px 10px;max-width:72vw;text-align:right;-webkit-user-select:none;user-select:none;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
 
 /* iOS Safari：输入控件字号 <16px 聚焦会自动放大页面，仅 iOS 强制 16px */
 @supports (-webkit-touch-callout:none){

@@ -11,7 +11,7 @@ from cryptography.hazmat.primitives import hashes
 
 PASS = sys.argv[1] if len(sys.argv) > 1 else 'cysj6256'
 OWNER = '729594565@qq.com'
-MARK = '假期未知工作室所有'
+MARK_BASE = '假期未知工作室所有'
 SRC = 'out/全部游戏-M3.html'
 b64 = lambda b: base64.b64encode(b).decode()
 
@@ -23,6 +23,8 @@ i = src.index(head) + len(head)
 j = src.index(';</script>', i)
 arr_txt = src[i:j]
 n = len(json.loads(arr_txt))
+import datetime as _dt
+MARK = '%s · %d局版 · %s' % (MARK_BASE, n, _dt.datetime.now().strftime('%Y-%m-%d %H:%M'))
 
 salt, iv = os.urandom(16), os.urandom(12)
 kdf = PBKDF2HMAC(algorithm=hashes.SHA256(), length=32, salt=salt, iterations=150000)

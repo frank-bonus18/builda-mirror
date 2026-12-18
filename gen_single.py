@@ -8,7 +8,7 @@ from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
 from cryptography.hazmat.primitives import hashes
 
 PASS = sys.argv[1] if len(sys.argv) > 1 else 'cysj6256'
-MARK = sys.argv[2] if len(sys.argv) > 2 else '假期未知工作室所有'
+MARK=''
 SRC = 'out/全部游戏-M3.html'
 b64 = lambda b: base64.b64encode(b).decode()
 
@@ -18,6 +18,8 @@ i = src.index(head) + len(head)
 j = src.index(';</script>', i)
 arr = src[i:j]
 n = len(json.loads(arr))
+import datetime as _dt
+MARK = sys.argv[2] if len(sys.argv) > 2 else ('假期未知工作室所有 · %d局版 · %s' % (n, _dt.datetime.now().strftime('%Y-%m-%d %H:%M')))
 
 salt, iv = os.urandom(16), os.urandom(12)
 key = PBKDF2HMAC(algorithm=hashes.SHA256(), length=32, salt=salt, iterations=150000).derive(PASS.encode())
