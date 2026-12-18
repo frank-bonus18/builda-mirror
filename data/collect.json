@@ -1,0 +1,4 @@
+{
+  "url": "",
+  "note": "Cloudflare Worker 地址，例如 https://builda-collect.xxx.workers.dev/collect；留空则不上报"
+}
