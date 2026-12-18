@@ -18,6 +18,21 @@ def clean_title(t, gid=''):
 games = json.load(open('data/all_games.json'))
 bf = json.load(open('data/build_files.json'))
 
+# 剔除名单：用户自己账号的作品不进镜像（配置见 data/exclude_authors.json）
+_EX_PATH = 'data/exclude_authors.json'
+_EX_ROLES, _EX_NAMES = set(), set()
+if __import__('os').path.exists(_EX_PATH):
+    _ex = json.load(open(_EX_PATH, encoding='utf-8'))
+    _EX_ROLES = {str(x) for x in _ex.get('roles', [])}
+    _EX_NAMES = {str(x).strip() for x in _ex.get('names', []) if str(x).strip()}
+
+def _excluded(g):
+    return (str(g.get('authorRoleId') or '') in _EX_ROLES) or ((g.get('authorName') or '').strip() in _EX_NAMES)
+
+_before = len(games)
+games = [g for g in games if not _excluded(g)]
+print('剔除自有作品 %d 条，剩 %d 条' % (_before - len(games), len(games)))
+
 _pk = set()
 for _h, _fs in bf.items():
     if any(f['path'].endswith(('.pck', '.unityweb', '.data')) for f in _fs):
@@ -56,6 +71,8 @@ if _os.path.exists(_ret_path):
     _ret = json.load(open(_ret_path))
     for _g in _ret.get('items', []):
         if not _g.get('_alive'):
+            continue
+        if _excluded(_g):
             continue
         _h = (_g.get('buildPrefix') or '').split('/')[-1]
         _files = [f for f in bf.get(_h, []) if not f['path'].endswith('/')]
