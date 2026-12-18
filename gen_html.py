@@ -96,6 +96,13 @@ TPL = r"""<!doctype html>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#131218">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="游戏库">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <meta name="lib-exp" content="">
 <meta name="lib-sig" content="">
 <meta name="lib-lock" content="">
@@ -864,6 +871,22 @@ new IntersectionObserver(([e])=>{tb.classList.toggle('stuck',!e.isIntersecting);
 apply();
 }
 if(D) boot(); else showUnlock();
+})();
+</script>
+<script>
+/* PWA：Service Worker 注册 + 「安装到桌面」按钮 */
+(function(){
+  if('serviceWorker' in navigator){ try{ navigator.serviceWorker.register('sw.js').catch(function(){}); }catch(e){} }
+  var dp=null, btn=null;
+  function mk(){
+    if(btn) return;
+    btn=document.createElement('button'); btn.type='button'; btn.textContent='📲 安装到桌面';
+    btn.style.cssText='position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:70;height:44px;padding:0 18px;border:0;border-radius:999px;background:#7d90f0;color:#0b0d12;font-weight:700;font-size:14px;box-shadow:0 8px 22px rgba(0,0,0,.35);cursor:pointer';
+    btn.onclick=function(){ if(!dp) return; dp.prompt(); dp.userChoice.then(function(r){ if(r&&r.outcome==='accepted'&&btn){ btn.remove(); btn=null; } }); dp=null; };
+    document.body.appendChild(btn);
+  }
+  window.addEventListener('beforeinstallprompt',function(e){ e.preventDefault(); dp=e; mk(); });
+  window.addEventListener('appinstalled',function(){ if(btn){ btn.remove(); btn=null; } });
 })();
 </script>
 </body></html>"""
