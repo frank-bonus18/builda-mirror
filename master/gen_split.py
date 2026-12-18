@@ -72,7 +72,7 @@ function passOK(){
     D=JSON.parse(new TextDecoder().decode(pt)); window.__D=null;
     const u=$('unlock'); u.classList.remove('on'); u.style.display='none'; document.body.style.overflow='';
     boot();
-  }catch(e){ gate('通行证已失效','口令已更换或票证过期，请重新从入口进入。'); }
+  }catch(e){ gate('通行证已失效','口令已更换或票证过期，请重新从入口进入。'+(e&&e.message?'（'+e.message+'）':'')); }
 })();
 """
 old = 'if(D) boot(); else showUnlock();'
@@ -150,7 +150,7 @@ async function calc(p){
   const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt:SALT_Uint8,iterations:150000,hash:'SHA-256'},base,256);
   return hex(bits);
 }
-if(!crypto||!crypto.subtle){ $('err').textContent='此浏览器不支持，请用 Chrome / Edge / Safari 最新版'; return; }
+if(!crypto||!crypto.subtle){ $('err').textContent='此浏览器内核不支持加密校验(WebCrypto)，请换用 Chrome / 系统浏览器。UA: '+navigator.userAgent.slice(0,110); return; }
 $('f').addEventListener('submit',async e=>{
   e.preventDefault();
   const v=$('pw').value.trim().replace(/：/g,':'); if(!v) return;   /* 全角冒号自动转英文 */
@@ -164,7 +164,7 @@ $('f').addEventListener('submit',async e=>{
     }else{
       $('err').textContent='口令不正确'; b.disabled=false; b.textContent='进入游戏库'; $('pw').select();
     }
-  }catch(_){ $('err').textContent='校验失败，请刷新重试'; b.disabled=false; b.textContent='进入游戏库'; }
+  }catch(ex){ $('err').textContent='校验失败：'+((ex&&ex.message)||ex)+' · UA: '+navigator.userAgent.slice(0,90); b.disabled=false; b.textContent='进入游戏库'; }
 });
 })();
 </script></body></html>"""
