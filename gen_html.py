@@ -405,10 +405,18 @@ html.plain #boot-tip{display:none!important}
 .share-pass:focus{border-color:var(--p)}
 .icon-btn[hidden]{display:none!important}
 /* 接收者水印：只出现在分享出去的副本里 */
-.wm{position:fixed;top:-25%;right:-25%;bottom:-25%;left:-25%;z-index:60;pointer-events:none;display:grid;
-  grid-template-columns:repeat(4,1fr);gap:110px;transform:rotate(-18deg);opacity:.07;
-  font-size:13px;color:var(--on-surface);overflow:hidden;-webkit-user-select:none;user-select:none}
-.wm i{white-space:nowrap;font-style:normal;letter-spacing:2px}
+.wm{position:fixed;top:-30%;right:-30%;bottom:-30%;left:-30%;z-index:60;pointer-events:none;display:grid;
+  grid-template-columns:repeat(4,1fr);gap:96px 84px;transform:rotate(-18deg);opacity:.20;
+  font-size:15px;font-weight:700;color:var(--on-surface);overflow:hidden;-webkit-user-select:none;user-select:none;
+  mix-blend-mode:multiply}
+html[data-theme="dark"] .wm{opacity:.16;mix-blend-mode:screen}
+.wm i{white-space:nowrap;font-style:normal;letter-spacing:2.5px;text-shadow:0 0 2px rgba(0,0,0,.28)}
+html[data-theme="dark"] .wm i{text-shadow:0 0 3px rgba(255,255,255,.16)}
+/* 常驻角标：始终显示，截图也带得走 */
+.wmb{position:fixed;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:61;pointer-events:none;
+  font-size:11.5px;line-height:1.5;letter-spacing:.4px;color:var(--on-surface);opacity:.62;
+  background:rgba(127,127,140,.16);border:1px solid rgba(127,127,140,.28);border-radius:10px;
+  padding:5px 9px;max-width:64vw;text-align:right;-webkit-user-select:none;user-select:none;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
 
 /* iOS Safari：输入控件字号 <16px 聚焦会自动放大页面，仅 iOS 强制 16px */
 @supports (-webkit-touch-callout:none){
@@ -683,8 +691,13 @@ const IS_ENC = (document.querySelector('meta[name="lib-lock"]')||{}).content==='
 function paintWM(txt){
   if(!txt) return;
   const w=document.createElement('div'); w.className='wm';
-  for(let i=0;i<48;i++){const s=document.createElement('i'); s.textContent=txt; w.appendChild(s);}
+  const stamp=txt+' · '+OWNER;
+  for(let i=0;i<48;i++){const s=document.createElement('i'); s.textContent=stamp; w.appendChild(s);}
   document.body.appendChild(w);
+  const b=document.createElement('div'); b.className='wmb';
+  b.textContent='© '+txt+'\n'+OWNER;
+  b.style.whiteSpace='pre-line';
+  document.body.appendChild(b);
 }
 function fmtDur(ms){
   if(!ms) return '长期';
