@@ -147,7 +147,7 @@ html[data-theme="dark"]{
   --thumb:#2A2735;
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;text-size-adjust:100%;overflow-x:clip}
 body{
   margin:0;padding-top:env(safe-area-inset-top);padding-right:env(safe-area-inset-right);padding-bottom:env(safe-area-inset-bottom);padding-left:env(safe-area-inset-left);background:var(--surface);color:var(--on-surface);
   font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans SC','Microsoft YaHei','PingFang SC',sans-serif;
@@ -405,7 +405,7 @@ html.plain #boot-tip{display:none!important}
 .share-pass:focus{border-color:var(--p)}
 .icon-btn[hidden]{display:none!important}
 /* 接收者水印：只出现在分享出去的副本里 */
-.wm{position:fixed;inset:-25%;z-index:60;pointer-events:none;display:grid;
+.wm{position:fixed;top:-25%;right:-25%;bottom:-25%;left:-25%;z-index:60;pointer-events:none;display:grid;
   grid-template-columns:repeat(4,1fr);gap:110px;transform:rotate(-18deg);opacity:.07;
   font-size:13px;color:var(--on-surface);overflow:hidden;-webkit-user-select:none;user-select:none}
 .wm i{white-space:nowrap;font-style:normal;letter-spacing:2px}
