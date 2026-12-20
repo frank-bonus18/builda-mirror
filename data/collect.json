@@ -1,4 +1,5 @@
 {
   "url": "",
-  "note": "Cloudflare Worker 地址，例如 https://builda-collect.xxx.workers.dev/collect；留空则不上报"
+  "note": "Worker地址(fill url)或飞书群机器人Webhook(填 feishu)二选一；feishu 国内可达推荐",
+  "feishu": ""
 }
