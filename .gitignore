@@ -1,15 +1,15 @@
-# 超大中间数据（build_files.json 124 MB，超过 GitHub 单文件上限）
+# ── 私有管线源码与中间产物：不进公开仓库 ──
+*.py
+*.sh
+master/
+cloudflare/
+out/
+tools_make_icons.py
 data/build_files.json
 data/*.broken_*.json
 logs/
 *.log
-out/创游世界-APP.html
 __pycache__/
 *.pyc
 out/*.apk
-
-# 明文页面不进 Pages，但母版允许留在仓库作存档
-out/全部游戏-M3.html
-
-master/母版-创游世界游戏库.html
-master/*.html
+*口令*.txt
