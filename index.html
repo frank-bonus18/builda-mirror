@@ -47,9 +47,9 @@ button:disabled{opacity:.62;cursor:default}
 <script>
 (function(){
 const SALT_Uint8=Uint8Array.from(atob('YnVpbGRhLWdhdGUtdjE='),c=>c.charCodeAt(0));
-const VER='1a1fbd3cf87fd2bcbad8f7b6f045aa5d5d14722f01a4469614834c1293fda470', OWNER='729594565@qq.com';
+const VER='94cfa9bf8a7ce05745c2567da00c3ca0dcabe79b3e96d351cd71f18a8e1089d5', OWNER='729594565@qq.com';
 const u=new URLSearchParams(location.search);
-const exp=parseInt(u.get('e')||'1798054582000',10)||0;
+const exp=parseInt(u.get('e')||'1798055097000',10)||0;
 const $=id=>document.getElementById(id);
 const pad=n=>String(n).padStart(2,'0');
 function fmtD(t){const d=new Date(t);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+' '+pad(d.getHours())+':'+pad(d.getMinutes());}
