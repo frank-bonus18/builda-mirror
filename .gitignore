@@ -18,3 +18,6 @@ out/*.apk
 data/editor_roles.json
 data/editor_cells.json
 data/all_games.rejected_*.json
+
+data/backfill_done.json
+backfill_builds.py
