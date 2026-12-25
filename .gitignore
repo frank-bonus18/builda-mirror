@@ -13,3 +13,8 @@ __pycache__/
 *.pyc
 out/*.apk
 *口令*.txt
+
+# 回退通道缓存（本地）
+data/editor_roles.json
+data/editor_cells.json
+data/all_games.rejected_*.json
