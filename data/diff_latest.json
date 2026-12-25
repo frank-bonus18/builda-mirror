@@ -1,48 +1,15 @@
 {
- "date": "2026-12-25 18:40",
+ "date": "2026-12-25 19:48",
  "total": 8523,
- "added": 271,
+ "added": 0,
  "removed": 0,
  "renamed": 0,
  "rebuilt": 0,
- "addedSample": [
-  {
-   "id": "GD:12664161:136",
-   "title": "钓魂：圣诞庆典"
-  },
-  {
-   "id": "GD:50978568:2",
-   "title": "砍倒一棵树并培养一枚蛋"
-  },
-  {
-   "id": "GD:41910135:23",
-   "title": "击败你的僵尸"
-  },
-  {
-   "id": "GD:51018888:4",
-   "title": "赛博游侠"
-  },
-  {
-   "id": "GD:50657944:6",
-   "title": "野猪开饭啦"
-  },
-  {
-   "id": "GD:40832316:31",
-   "title": "女巫的毒药"
-  },
-  {
-   "id": "GD:51077727:10",
-   "title": "修仙宗门模拟器（首发）"
-  },
-  {
-   "id": "GD:50354757:41",
-   "title": "星矿战车团"
-  }
- ],
+ "addedSample": [],
  "renamedSample": [],
  "crawl": {
-  "new": 3,
-  "ok": 3,
+  "new": 231,
+  "ok": 231,
   "err": 0
  },
  "probe": {
@@ -50,7 +17,7 @@
   "playable": 0,
   "totalPlayable": 6683
  },
- "elapsed": 511.2,
+ "elapsed": 19.4,
  "retired": {
   "total": 593,
   "alive": 468
