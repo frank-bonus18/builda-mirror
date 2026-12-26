@@ -1,5 +1,5 @@
 {
- "date": "2026-12-25 19:48",
+ "date": "2026-12-26 12:33",
  "total": 8523,
  "added": 0,
  "removed": 0,
@@ -8,8 +8,8 @@
  "addedSample": [],
  "renamedSample": [],
  "crawl": {
-  "new": 231,
-  "ok": 231,
+  "new": 728,
+  "ok": 728,
   "err": 0
  },
  "probe": {
@@ -17,7 +17,7 @@
   "playable": 0,
   "totalPlayable": 6683
  },
- "elapsed": 19.4,
+ "elapsed": 34.7,
  "retired": {
   "total": 593,
   "alive": 468
